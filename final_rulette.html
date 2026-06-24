@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>スプラ3 武器ルーレット（種別選択つき）</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; margin-top: 50px; background-color: #f0f0f0; }
+        #result { font-size: 2.5em; font-weight: bold; margin: 30px; color: #EADD19; text-shadow: 2px 2px 0 #000; }
+        button { padding: 15px 30px; font-size: 1.2em; font-weight: bold; cursor: pointer; background-color: #603BFF; color: white; border: none; border-radius: 10px; }
+        button:hover { background-color: #4b2bcf; }
+        
+        /* 種別選択エリアのスタイル */
+        .filter-section { background-color: white; padding: 20px; border-radius: 10px; display: inline-block; margin-bottom: 20px; text-align: left; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .filter-section label { margin-right: 15px; font-weight: bold; cursor: pointer; display: inline-block; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+    <h1>🦑 スプラ3 武器ルーレット 🐙</h1>
+
+    <div class="filter-section">
+        <h3>抽選に含めるブキ種を選んでね：</h3>
+        <label><input type="checkbox" class="weapon-type" value="シューター" checked> シューター</label>
+        <label><input type="checkbox" class="weapon-type" value="ローラー" checked> ローラー</label>
+        <label><input type="checkbox" class="weapon-type" value="チャージャー" checked> チャージャー</label>
+        <label><input type="checkbox" class="weapon-type" value="スロッシャー" checked> スロッシャー</label>
+        <label><input type="checkbox" class="weapon-type" value="フデ" checked> フデ</label>
+        <label><input type="checkbox" class="weapon-type" value="ストリンガー" checked> ストリンガー</label>
+        <label><input type="checkbox" class="weapon-type" value="ワイパー" checked> ワイパー</label>
+        <label><input type="checkbox" class="weapon-type" value="シェルター" checked> シェルター</label>
+        <label><input type="checkbox" class="weapon-type" value="マニューバー" checked> マニューバー</label>
+        <label><input type="checkbox" class="weapon-type" value="ブラスター" checked> ブラスター</label>
+    </div>
+
+    <div id="result">？？？</div>
+    <button onclick="pickRandomWeapon()">武器を決める！</button>
+
+    <script>
+        // 1. 武器データを「名前」と「種別（type）」のオブジェクトにする
+        const weapons = [
+        { name: "ヒーローシューターレプリカ", type: "シューター" },
+        { name: "わかばシューター", type: "シューター" },
+        { name: "オーダーシューターレプリカ", type: "シューター" },
+        { name: "オクタシューターレプリカ", type: "シューター" },
+        { name: "プロモデラーMG", type: "シューター" },
+        { name: "スプラシューター", type: "シューター" },
+        { name: "N-ZAP85", type: "シューター" },
+        { name: "もみじシューター", type: "シューター" },
+        { name: "スペースシューター", type: "シューター" },
+        { name: "プライムシューター", type: "シューター" },
+        { name: "ボールドマーカー", type: "シューター" },
+        { name: "スプラシューターコラボ", type: "シューター" },
+        { name: "NZAP-89", type: "シューター" },
+        { name: "52ガロン", type: "シューター" },
+        { name: "スペースシューター煌", type: "シューター" },
+        { name: "ボールドマーカーネオ", type: "シューター" },
+        { name: "L3リールガン", type: "シューター" },
+        { name: "52ガロンデコ", type: "シューター" },
+        { name: "ジェットスイーパー", type: "シューター" },
+        { name: "シャープマーカー", type: "シューター" },
+        { name: "96ガロン", type: "シューター" },
+        { name: "プロモデラーRG", type: "シューター" },
+        { name: "ボトルガイザー", type: "シューター" },
+        { name: "プロモデラー彩", type: "シューター" },
+        { name: "L3リールガンD", type: "シューター" },
+        { name: "プライムシューターコラボ", type: "シューター" },
+        { name: "L3リールガン箔", type: "シューター" },
+        { name: "ジェットスイーパーカスタム", type: "シューター" },
+        { name: "ジェットスイーパーCOBR", type: "シューター" },
+        { name: "シャープマーカーネオ", type: "シューター" },
+        { name: "シャープマーカーGECK", type: "シューター" },
+        { name: "96ガロンデコ", type: "シューター" },
+        { name: "プライムシューターFRZN", type: "シューター" },
+        { name: "H3リールガン", type: "シューター" },
+        { name: "96ガロン爪", type: "シューター" },
+        { name: "ボトルガイザーフォイル", type: "シューター" },
+        { name: "H3リールガンD", type: "シューター" },
+        { name: "H3リールガンSNAK", type: "シューター" },
+
+        { name: "オーダーローラーレプリカ", type: "ローラー" },
+        { name: "スプラローラー", type: "ローラー" },
+        { name: "カーボンローラー", type: "ローラー" },
+        { name: "スプラローラーコラボ", type: "ローラー" },
+        { name: "ダイナモローラー", type: "ローラー" },
+        { name: "ワイドローラー", type: "ローラー" },
+        { name: "ダイナモローラーテスラ", type: "ローラー" },
+        { name: "ダイナモローラー冥", type: "ローラー" },
+        { name: "ワイドローラーコラボ", type: "ローラー" },
+        { name: "ヴァリアブルローラー", type: "ローラー" },
+        { name: "ワイドローラー惑", type: "ローラー" },
+        { name: "カーボンローラーデコ", type: "ローラー" },
+        { name: "カーボンローラーANGL", type: "ローラー" },
+        { name: "ヴァリアブルローラーフォイル", type: "ローラー" },
+
+        { name: "オーダーブラシレプリカ", type: "フデ" },
+        { name: "ホクサイ", type: "フデ" },
+        { name: "パブロ", type: "フデ" },
+        { name: "ホクサイ・ヒュー", type: "フデ" },
+        { name: "ホクサイ彗", type: "フデ" },
+        { name: "フィンセント", type: "フデ" },
+        { name: "パブロ・ヒュー", type: "フデ" },
+        { name: "フィンセントBRNZ", type: "フデ" },
+
+        { name: "オーダーチャージャーレプリカ", type: "チャージャー" },
+        { name: "スプラチャージャー", type: "チャージャー" },
+        { name: "スクイックリンα", type: "チャージャー" },
+        { name: "スプラチャージャーコラボ", type: "チャージャー" }, 
+        { name: "スプラスコープ", type: "チャージャー" },
+        { name: "スプラチャージャーFRST", type: "チャージャー" },
+        { name: "スクイックリンβ", type: "チャージャー" },
+        { name: "R-PEN/5H", type: "チャージャー" }, 
+        { name: "スプラスコープコラボ", type: "チャージャー" },
+        { name: "スプラスコープFRST", type: "チャージャー" }, 
+        { name: "リッター4K", type: "チャージャー" },
+        { name: "R-PEN/5B", type: "チャージャー" }, 
+        { name: "リッター4Kカスタム", type: "チャージャー" },
+        { name: "14式竹筒銃・乙", type: "チャージャー" }, 
+        { name: "14式竹筒銃・甲", type: "チャージャー" },
+        { name: "ソイチューバー", type: "チャージャー" },
+        { name: "4Kスコープ", type: "チャージャー" },
+        { name: "ソイチューバーカスタム", type: "チャージャー" }, 
+        { name: "4Kスコープカスタム", type: "チャージャー" },
+
+        { name: "オーダースロッシャーレプリカ", type: "スロッシャー" },
+        { name: "バケットスロッシャー", type: "スロッシャー" },
+        { name: "ヒッセン", type: "スロッシャー" },
+        { name: "バケットスロッシャーデコ", type: "スロッシャー" },
+        { name: "スクリュースロッシャー", type: "スロッシャー" },
+        { name: "モップリン", type: "スロッシャー" },
+        { name: "ヒッセン・ヒュー", type: "スロッシャー" },
+        { name: "モップリンD", type: "スロッシャー" },
+        { name: "ヒッセンASH", type: "スロッシャー" },
+        { name: "オーバーフロッシャー", type: "スロッシャー" },
+        { name: "モップリン角", type: "スロッシャー" },
+        { name: "スクリュースロッシャーネオ", type: "スロッシャー" },
+        { name: "オーバーフロッシャーデコ", type: "スロッシャー" },
+        { name: "エクスプロッシャー", type: "スロッシャー" },
+        { name: "エクスプロッシャーカスタム", type: "スロッシャー" },
+
+        { name: "オーダーブラスターレプリカ", type: "ブラスター" },
+        { name: "ホットブラスター", type: "ブラスター" },
+        { name: "ラピッドブラスター", type: "ブラスター" },
+        { name: "ホットブラスターカスタム", type: "ブラスター" },
+        { name: "ホットブラスター艶", type: "ブラスター" },
+        { name: "ラピッドブラスターデコ", type: "ブラスター" },
+        { name: "ロングブラスター", type: "ブラスター" },
+        { name: "ノヴァブラスター", type: "ブラスター" },
+        { name: "ロングブラスターカスタム", type: "ブラスター" },
+        { name: "S-BLAST92", type: "ブラスター" },
+        { name: "クラッシュブラスター", type: "ブラスター" },
+        { name: "ノヴァブラスターネオ", type: "ブラスター" },
+        { name: "Rブラスターエリート", type: "ブラスター" },
+        { name: "S-BLAST91", type: "ブラスター" },
+        { name: "Rブラスターエリートデコ", type: "ブラスター" },
+        { name: "RブラスターエリートWNTR", type: "ブラスター" },
+
+        { name: "オーダースピナーレプリカ", type: "スピナー" },
+        { name: "バレルスピナー", type: "スピナー" },
+        { name: "スプラスピナー", type: "スピナー" },
+        { name: "イグザミナー", type: "スピナー" },
+        { name: "バレルスピナーデコ", type: "スピナー" },
+        { name: "イグザミナー・ヒュー", type: "スピナー" },
+        { name: "ハイドラント", type: "スピナー" },
+        { name: "ハイドラントカスタム", type: "スピナー" },
+        { name: "スプラスピナーコラボ", type: "スピナー" },
+        { name: "ハイドラント圧", type: "スピナー" },
+        { name: "スプラスピナーPYTN", type: "スピナー" },
+        { name: "ノーチラス79", type: "スピナー" },
+        { name: "ノーチラス47", type: "スピナー" },
+        { name: "クーゲルシュライバー・ヒュー", type: "スピナー" },
+
+        { name: "オーダーマニューバーレプリカ", type: "マニューバー" },
+        { name: "スプラマニューバー", type: "マニューバー" },
+        { name: "デュアルスイーパー", type: "マニューバー" },
+        { name: "スプラマニューバーコラボ", type: "マニューバー" },
+        { name: "スパッタリー", type: "マニューバー" },
+        { name: "スプラマニューバー耀", type: "マニューバー" },	
+        { name: "デュアルスイーパーカスタム", type: "マニューバー" },
+        { name: "クアッドホッパーブラック", type: "マニューバー" },
+        { name: "デュアルスイーパー蹄", type: "マニューバー" },
+        { name: "ケルビン525", type: "マニューバー" },
+        { name: "ガエンFF", type: "マニューバー" },
+        { name: "クアッドホッパーホワイト", type: "マニューバー" },
+        { name: "スパッタリー・ヒュー", type: "マニューバー" },
+        { name: "ケルビン525デコ", type: "マニューバー" },
+        { name: "ガエンFFカスタム", type: "マニューバー" },
+        { name: "スパッタリーOWL", type: "マニューバー" },
+
+        { name: "オーダーシェルターレプリカ", type: "シェルター" },
+        { name: "パラシェルター", type: "シェルター" },
+        { name: "24式張替傘ー甲", type: "シェルター" },
+        { name: "キャンピングシェルター", type: "シェルター" },
+        { name: "スパイガジェット", type: "シェルター" },
+        { name: "パラシェルターソレーラ", type: "シェルター" },
+        { name: "24式張替傘・乙", type: "シェルター" },
+        { name: "キャンピングシェルターソレーラ", type: "シェルター" },
+        { name: "キャンピングシェルターCREM", type: "シェルター" },
+        { name: "スパイガジェット鐐", type: "シェルター" },
+
+        { name: "オーダーワイパーレプリカ", type: "ワイパー" },
+        { name: "ドライブワイパー", type: "ワイパー" },
+        { name: "ドライブワイパーデコ", type: "ワイパー" },
+        { name: "ドライブワイパーRUST", type: "ワイパー" },
+        { name: "ジムワイパー", type: "ワイパー" },
+        { name: "ジムワイパー・ヒュー", type: "ワイパー" },
+        { name: "デンタルワイパーミント", type: "ワイパー" },
+        { name: "ジムワイパー封", type: "ワイパー" },
+        { name: "デンタルワイパースミ", type: "ワイパー" }, // 🛠️ ここを修正しました！
+
+        { name: "オーダーストリンガーレプリカ", type: "ストリンガー" },
+        { name: "トライストリンガー", type: "ストリンガー" },
+        { name: "LACT450", type: "ストリンガー" },
+        { name: "トライストリンガーコラボ", type: "ストリンガー" },
+        { name: "LACT-450デコ", type: "ストリンガー" },
+        { name: "トライストリンガー燈", type: "ストリンガー" },
+        { name: "LACT-450MILK", type: "ストリンガー" },
+        { name: "フルイドV", type: "ストリンガー" },
+        { name: "フルイドVカスタム", type: "ストリンガー" }
+        ];
+
+        function pickRandomWeapon() {
+            // 2. チェックがついている種別（value）をすべて集めて配列にする
+            const checkedBoxes = document.querySelectorAll('.weapon-type:checked');
+            const allowedTypes = Array.from(checkedBoxes).map(box => box.value);
+
+            // もし何もチェックされていなかったら警告を出して終了
+            if (allowedTypes.length === 0) {
+                document.getElementById('result').textContent = "種別を1つ以上選んでね！";
+                return;
+            }
+
+            // 3. 選ばれた種びに一致する武器だけを新しく集める（フィルタリング）
+            const filteredWeapons = weapons.filter(weapon => allowedTypes.includes(weapon.type));
+
+            // 4. フィルターされた武器の中からランダムに選ぶ
+            const randomIndex = Math.floor(Math.random() * filteredWeapons.length);
+            
+            // 画面に表示
+            document.getElementById('result').textContent = filteredWeapons[randomIndex].name;
+        }
+    </script>
+
+</body>
+</html>
